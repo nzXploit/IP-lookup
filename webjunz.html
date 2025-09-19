@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IP Lookup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap');
+        
+        :root {
+            --neon-blue: #0ff0fc;
+            --neon-pink: #ff2a6d;
+            --neon-purple: #8a2be2;
+            --dark-bg: #0a0a16;
+            --darker-bg: #050510;
+            --text-color: #e0e0ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: var(--darker-bg);
+            color: var(--text-color);
+            font-family: 'Share Tech Mono', monospace;
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(10, 10, 30, 0.7) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(40, 10, 60, 0.7) 0%, transparent 20%),
+                linear-gradient(to bottom, var(--darker-bg), var(--dark-bg));
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 240, 252, 0.3);
+        }
+        
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+            animation: flicker 5s infinite alternate;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 5px var(--neon-pink);
+        }
+        
+        .lookup-container {
+            background: rgba(10, 15, 30, 0.7);
+            border: 1px solid var(--neon-purple);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 0 20px rgba(138, 43, 226, 0.4);
+            backdrop-filter: blur(10px);
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+        
+        input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            background: rgba(0, 0, 20, 0.7);
+            border: 1px solid var(--neon-blue);
+            border-right: none;
+            color: var(--text-color);
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        input:focus {
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+        
+        button {
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            color: white;
+            padding: 0 1.5rem;
+            cursor: pointer;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+        
+        .result-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .info-card {
+            background: rgba(15, 20, 40, 0.8);
+            border: 1px solid var(--neon-pink);
+            border-radius: 6px;
+            padding: 1.2rem;
+            box-shadow: 0 0 10px rgba(255, 42, 109, 0.3);
+        }
+        
+        .info-card h3 {
+            color: var(--neon-pink);
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+            border-bottom: 1px solid var(--neon-pink);
+            padding-bottom: 0.5rem;
+        }
+        
+        .info-content {
+            font-size: 1.1rem;
+            min-height: 1.5rem;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+        
+        .loading i {
+            color: var(--neon-blue);
+            font-size: 2rem;
+            animation: spin 1.5s linear infinite;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 1.5rem;
+            border-top: 1px solid var(--neon-purple);
+            color: var(--neon-blue);
+            font-size: 0.9rem;
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.3);
+        }
+        
+        .glitch-effect {
+            position: relative;
+            display: inline-block;
+        }
+        
+        .glitch-effect::before,
+        .glitch-effect::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch-effect::before {
+            animation: glitch-effect 3s infinite;
+            color: var(--neon-pink);
+            z-index: -1;
+        }
+        
+        .glitch-effect::after {
+            animation: glitch-effect 2s infinite;
+            color: var(--neon-blue);
+            z-index: -2;
+        }
+        
+        @keyframes flicker {
+            0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% {
+                text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+                opacity: 1;
+            }
+            20%, 24%, 55% {
+                text-shadow: none;
+                opacity: 0.7;
+            }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes glitch-effect {
+            0% { transform: translate(0); }
+            20% { transform: translate(-5px, 5px); }
+            40% { transform: translate(-5px, -5px); }
+            60% { transform: translate(5px, 5px); }
+            80% { transform: translate(5px, -5px); }
+            100% { transform: translate(0); }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            input {
+                border-right: 1px solid var(--neon-blue);
+                border-bottom: none;
+                margin-bottom: 0.5rem;
+            }
+            
+            button {
+                padding: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 class="glitch-effect" data-text="IP Lookup">IP Lookup</h1>
+            <p class="subtitle">OSINT IP Intelligence Tool</p>
+        </header>
+        
+        <div class="lookup-container">
+            <div class="input-group">
+                <input type="text" id="ip-input" placeholder="Enter IP address or domain (e.g., 142.xx.xxx.x or google.com)" />
+                <button id="lookup-btn"><i class="fas fa-search"></i> Lookup</button>
+            </div>
+            
+            <div class="loading" id="loading">
+                <i class="fas fa-circle-notch"></i>
+                <p>Scanning network...</p>
+            </div>
+            
+            <div class="result-container">
+                <div class="info-card">
+                    <h3>IP Address</h3>
+                    <div class="info-content" id="ip-address">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>Location</h3>
+                    <div class="info-content" id="location">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>ISP Provider</h3>
+                    <div class="info-content" id="isp">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>Organization</h3>
+                    <div class="info-content" id="org">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>Country</h3>
+                    <div class="info-content" id="country">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>City</h3>
+                    <div class="info-content" id="city">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>Timezone</h3>
+                    <div class="info-content" id="timezone">-</div>
+                </div>
+                
+                <div class="info-card">
+                    <h3>Coordinates</h3>
+                    <div class="info-content" id="coordinates">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 JunzXvoid | CyberIP Lookup Tool</p>
+            <p>Data provided by free IP API services</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const ipInput = document.getElementById('ip-input');
+            const lookupBtn = document.getElementById('lookup-btn');
+            const loading = document.getElementById('loading');
+            const resultFields = {
+                ipAddress: document.getElementById('ip-address'),
+                location: document.getElementById('location'),
+                isp: document.getElementById('isp'),
+                org: document.getElementById('org'),
+                country: document.getElementById('country'),
+                city: document.getElementById('city'),
+                timezone: document.getElementById('timezone'),
+                coordinates: document.getElementById('coordinates')
+            };
+            
+            // Try to get user's own IP on load
+            fetch('https://api.ipify.org?format=json')
+                .then(response => response.json())
+                .then(data => {
+                    ipInput.placeholder = `Your IP: ${data.ip} - Enter any IP or domain`;
+                });
+            
+            lookupBtn.addEventListener('click', function() {
+                const query = ipInput.value.trim();
+                
+                if (!query) {
+                    alert('Please enter an IP address or domain');
+                    return;
+                }
+                
+                // Show loading animation
+                loading.style.display = 'block';
+                
+                // Reset result fields
+                Object.keys(resultFields).forEach(key => {
+                    resultFields[key].textContent = '-';
+                });
+                
+                // Use ipapi.co API for IP lookup
+                fetch(`https://ipapi.co/${query}/json/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        // Hide loading animation
+                        loading.style.display = 'none';
+                        
+                        if (data.error) {
+                            alert('Error: ' + data.reason);
+                            return;
+                        }
+                        
+                        // Display the results
+                        resultFields.ipAddress.textContent = data.ip || '-';
+                        resultFields.location.textContent = `${data.city || ''}, ${data.region || ''}, ${data.country_name || ''}`;
+                        resultFields.isp.textContent = data.org || '-';
+                        resultFields.org.textContent = data.org || '-';
+                        resultFields.country.textContent = data.country_name || '-';
+                        resultFields.city.textContent = data.city || '-';
+                        resultFields.timezone.textContent = data.timezone || '-';
+                        resultFields.coordinates.textContent = data.latitude && data.longitude ? 
+                            `${data.latitude}, ${data.longitude}` : '-';
+                    })
+                    .catch(error => {
+                        loading.style.display = 'none';
+                        alert('Error fetching IP data: ' + error.message);
+                    });
+            });
+            
+            // Allow Enter key to trigger lookup
+            ipInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    lookupBtn.click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
